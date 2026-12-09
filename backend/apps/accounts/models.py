@@ -126,3 +126,64 @@ class Membership(TimeStamped):
 
     def __str__(self):
         return f"{self.user} - {self.role.name} @ {self.branch or 'all branches'}"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Sensitive settings that need a second admin's approval
+# ---------------------------------------------------------------------------------------------------------
+class EmailDomainPolicy(TimeStamped):
+    """Which email addresses user accounts may have. `allow_any` = any domain; otherwise only
+    `allowed_domains` ("adenshop.mw", or "*.adenshop.mw" for its subdomains too). Changed only through an
+    approved SettingChange."""
+
+    organization = models.OneToOneField(Organization, on_delete=models.CASCADE, related_name="email_policy")
+    allow_any = models.BooleanField(default=True)
+    allowed_domains = models.JSONField(default=list, blank=True)
+    changed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    approved_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+
+    @classmethod
+    def for_org(cls, org):
+        return cls.objects.get_or_create(organization=org)[0]
+
+    def as_dict(self):
+        return {"allow_any": self.allow_any, "allowed_domains": list(self.allowed_domains or [])}
+
+
+class SettingChange(TimeStamped):
+    """A request to change a sensitive setting. A different organization admin approves or rejects it."""
+
+    KINDS = [("email_domains", "User email domains")]
+    STATUS = [("pending", "Waiting for approval"), ("approved", "Approved"), ("rejected", "Rejected"),
+              ("cancelled", "Cancelled"), ("expired", "Expired")]
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="setting_changes")
+    kind = models.CharField(max_length=30, choices=KINDS)
+    current = models.JSONField(default=dict)
+    proposed = models.JSONField(default=dict)
+    reason = models.CharField(max_length=300)
+    status = models.CharField(max_length=10, choices=STATUS, default="pending", db_index=True)
+    requested_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="+")
+    decided_by = models.ForeignKey(User, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.CharField(max_length=300, blank=True)
+    expires_at = models.DateTimeField(help_text="A request nobody decides on lapses.")
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class AdminNotice(models.Model):
+    """A caution shown on every administrator's dashboard until `expires_at` (24 hours by default)."""
+
+    LEVELS = [("caution", "Caution"), ("info", "Information")]
+    organization = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="admin_notices")
+    level = models.CharField(max_length=10, choices=LEVELS, default="caution")
+    title = models.CharField(max_length=160)
+    body = models.TextField()
+    change = models.ForeignKey(SettingChange, on_delete=models.CASCADE, null=True, blank=True, related_name="notices")
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+    emailed_to = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-created_at"]

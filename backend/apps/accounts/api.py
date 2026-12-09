@@ -112,6 +112,17 @@ class UserSerializer(serializers.ModelSerializer):
             raise ValidationError("This username is taken.")
         return value
 
+    def validate_email(self, value):
+        """The organization's email domain rule (changed only with a second admin's approval)."""
+        from .policy import PolicyError, check_email
+        value = (value or "").strip()
+        if value and (not self.instance or value.lower() != (self.instance.email or "").lower()):
+            try:
+                check_email(self.context["request"].user.organization, value)
+            except PolicyError as e:
+                raise ValidationError(str(e))
+        return value
+
     def validate_supervisor_pin(self, value):
         if value and not (value.isdigit() and 4 <= len(value) <= 8):
             raise ValidationError("PIN must be 4-8 digits.")

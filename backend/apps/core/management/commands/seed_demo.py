@@ -33,6 +33,7 @@ PRODUCTS = [
 USERS = [
     # username, first, last, role, branch_code (None = org-wide), pin?
     ("owner", "Org", "Admin", "Organization Admin", None, True),
+    ("admin2", "Second", "Admin", "Organization Admin", None, False),  # approves the first admin's sensitive changes
     ("accounts", "Head", "Accountant", "Organization Accountant", None, False),
     ("hr", "Head", "HR", "Organization HR", None, False),
     ("ll_admin", "Lilongwe", "Admin", "Branch Admin", "ll", False),
@@ -116,7 +117,9 @@ class Command(BaseCommand):
 
         for username, first, last, role_name, bcode, pin in USERS:
             u, created = User.objects.get_or_create(username=username, defaults={
-                "first_name": first, "last_name": last, "organization": org})
+                "first_name": first, "last_name": last, "organization": org,
+                # Demo admins get example addresses so administrator emails can be seen (.run/emails).
+                "email": f"{username}@adenshop.example" if "Admin" in role_name else ""})
             if created:
                 u.set_password(DEMO_PASSWORD)
                 if pin:

@@ -224,7 +224,17 @@ Everyone uses the same sign-in screen and goes straight to their place:
 - Everyone who can use more than one part of the system gets tabs in every header: **Till · Back office · Stock · Database admin**. Database admin is shown only to organization admins; it opens the admin site on the API port in a new tab, and still works only from the admin networks.
 - The database admin site looks and behaves like the POS: the same sign-in card, the shop's name, logo and brand colours (kept readable in light and dark), the person's own light/dark choice, and the same tabs back to the till, back office and stock. Error pages use the brand colours too.
 - Opening **Database admin** from the POS signs you straight in through a one-time link (valid for one minute). The admin-network rule still applies.
-- Giving someone the Organization Admin role lets them sign in to the database admin site, and removing the role takes that away. Branch admins and other staff are told plainly that it's for organization admins.
+- Giving someone the Organization Admin role lets them sign in to the database admin site, and removing the role takes that away.
+
+### Email domains for user accounts (two-admin approval)
+*Users & roles → Email domains for user accounts* has the **Allow users with any email domain** checkbox:
+- **Ticked:** any email address can be given to a user.
+- **Unticked:** only the domains an admin lists are allowed, such as `adenshop.mw`. `*.adenshop.mw` also allows its subdomains. Creating a user, or changing a user's email, to anything else is refused.
+- **Two admins:** an organization admin asks for the change and gives a reason. **A different organization admin must approve it** before it takes effect; they can also reject it, giving a reason. The person who asked can cancel it, and a request nobody decides on lapses after 7 days.
+- **Every step warns all administrators** (org and branch admins): a caution sits at the top of their back-office pages, including the dashboard, for **24 hours**, and the same text is **emailed** to each of them. The System dashboard also lists requests waiting for approval.
+- **Record:** history and the audit log keep who asked, who decided, when, and why. Existing users outside a new rule keep their accounts, and are listed so admins can follow up.
+- **Email:** in development, emails are saved as files in `.run\emails`. For the live shop set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `DEFAULT_FROM_EMAIL` in `backend/.env`. Administrators need an email address on their user account to receive them.
+- **Demo:** the demo data has a second organization admin, `admin2`, so the approval can be tried. Branch admins and other staff are told plainly that it's for organization admins.
 
 Every list has search, filters (status, type, dates and others) and sortable column headers.
 

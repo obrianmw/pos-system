@@ -57,6 +57,7 @@ export function SystemDashboard({ ctx }: { ctx: Ctx }) {
     ...(o.stock_takes_to_verify ? [`${o.stock_takes_to_verify} stock take(s) waiting for verification.`] : []),
     ...(o.failed_sign_ins_24h >= 5 ? [`${o.failed_sign_ins_24h} wrong-password sign-ins in 24 h.`] : []),
     ...(o.server_errors_24h ? [`${o.server_errors_24h} server error(s) in 24 h.`] : []),
+    ...(o.settings_awaiting_approval ? [`${o.settings_awaiting_approval} security setting change(s) waiting for a second admin's approval (Users & roles).`] : []),
     ...p.branches.filter((b: any) => !b.vault_holder && b.active).map((b: any) => `${b.name}: nobody holds the vault.`),
     ...p.branches.filter((b: any) => b.tills_unassigned).map((b: any) => `${b.name}: ${b.tills_unassigned} till(s) with nobody assigned.`),
   ];
