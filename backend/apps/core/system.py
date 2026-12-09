@@ -180,7 +180,7 @@ def operations(org, branches):
     from apps.cash.services import vault_balance
     from apps.inventory.models import StockCount, StockLevel
     from apps.sales.models import Sale, TillSession
-    from apps.accounts.models import User
+    from apps.accounts.models import SettingChange, User
     today = timezone.localdate()
     since = timezone.now() - timedelta(hours=24)
     ids = [b.pk for b in branches]
@@ -204,6 +204,8 @@ def operations(org, branches):
         "failed_sign_ins_24h": logs.filter(action="auth.login_failed").count(),
         "failed_pins_24h": logs.filter(action="override.pin_failed").count(),
         "server_errors_24h": logs.filter(action="system.error").count(),
+        "settings_awaiting_approval": SettingChange.objects.filter(
+            organization=org, status="pending", expires_at__gt=timezone.now()).count(),
     }
 
 

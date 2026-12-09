@@ -145,6 +145,17 @@ FRONTEND_URL = env("FRONTEND_URL", env("POS_WEB_URL", "http://localhost:5180/"))
 # "127.0.0.1/32,::1/128,10.20.0.0/24". Everyone else gets 403 before any login page.
 # Where the POS / back office runs (the admin site's "View site" link). The server controller sets it.
 WEB_APP_URL = FRONTEND_URL
+
+# Email (cautions to administrators). Development saves each email as a file in .run/emails;
+# the live shop sets EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend and EMAIL_HOST etc.
+EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.filebased.EmailBackend")
+EMAIL_FILE_PATH = env("EMAIL_FILE_PATH", str(BASE_DIR.parent / ".run" / "emails"))
+EMAIL_HOST = env("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(env("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env("EMAIL_USE_TLS", "1") == "1"
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "POS System <no-reply@localhost>")
 API_PORT = int(env("POS_API_PORT", "8100"))  # where the database admin site (/admin/) answers
 ADMIN_ALLOWED_NETWORKS = env("ADMIN_ALLOWED_NETWORKS", "127.0.0.1/32,::1/128")
 # Set to 1 when Django runs behind exactly one reverse proxy (nginx) that sets X-Forwarded-For.

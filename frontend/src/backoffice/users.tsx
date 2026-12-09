@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRightLeft, KeyRound, Lock, Plus, ShieldCheck, Trash2, UserPlus, X } from "lucide-react";
 import { api } from "../api";
 import type { Ctx } from "./BackOffice";
+import { EmailDomainCard } from "./security";
 import { DateFilters, dateFilters, SortHeader, useListState } from "./listing";
 import { Err, Errors, initials, toErrors, toast, errorText } from "./ui";
 import { confirmDialog, formDialog } from "../Dialog";
@@ -60,6 +61,7 @@ export function Users({ ctx }: { ctx: Ctx }) {
   const refresh = (u?: User) => { setTick((t) => t + 1); if (u) setOpen(u); };
   return (
     <div>
+      <EmailDomainCard ctx={ctx} />
       <div className="toolbar">
         <input placeholder="Search name, username, phone, email" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select aria-label="Role" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>

@@ -15,6 +15,7 @@ import { Branding } from "./branding";
 import { Tills, VaultPage } from "./cashdesk";
 import { StockTakes } from "../stocktake";
 import { SystemDashboard } from "./system";
+import { AdminNotices } from "./security";
 import { initials } from "./ui";
 import { ErrorBoundary, ErrorCard } from "../ErrorCard";
 import { BrandMark, useBrandingState } from "../BrandMark";
@@ -120,6 +121,7 @@ export default function BackOffice({ me, onLogout, onPos }: { me: Me; onLogout: 
       </aside>
       <div className="office-main">
         <PinnedBanner summary={inbox} onOpen={() => go("messages")} />
+        <AdminNotices ctx={ctx} />
         <header>
           <button className="menu ghost icon" aria-label="Menu" onClick={() => setNavOpen(!navOpen)}><Menu size={20} /></button>
           <h1>{missing ? (missing === 404 ? "Page not found" : "Access denied") : current.label}</h1>
